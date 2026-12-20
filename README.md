@@ -1,76 +1,245 @@
 # ClimaCare
 
-> **Every Season. Every Condition. Every You.**
+### Every Season. Every Condition. Every You.
 
-**ClimaCare** is a climate-driven emergency risk assessment and resource allocation command center built across **726 Indian districts (35 states & UTs)** using **44 years of historical weather data (1981–2024)**.
+ClimaCare is a climate-driven emergency risk assessment and humanitarian resource allocation platform designed to support disaster preparedness across **726 Indian districts in 35 states and union territories**, using **44 years of historical weather data (1981–2024)**.
 
-Built for **WeMakeDevs Winter Hacks (Bharat Builds Tour · Dec 17–20, 2026)**.
+Built for **WeMakeDevs Winter Hacks — Bharat Builds Tour, December 2026**.
 
----
+## Problem Statement
 
-## What It Does
+Extreme weather events such as cold waves, heatwaves and heavy rainfall affect millions of people across India. Uneven resource availability, regional vulnerabilities and fragmented climate information make effective emergency preparedness challenging.
 
-1. **Command Overview** — Executive KPI ribbon (High-Risk Alerts, Peak Unique People at Risk vs. Person-Months, Peak Month, Resource Coverage, Data Coverage), offline-safe interactive **India State Risk Map**, clickable **12-month Jan–Dec seasonality timeline**, **Every Condition** event mix donut, and Top 10 priority district leaderboard.
-2. **Risk Explorer & Alert Triage** — Searchable, sortable alert feed with one-click presets (*Cold Wave Winter Aid*, *October Peak Surge*, *Extreme Heat*, *Heavy Rainfall*), expandable **Z-score explanations** showing exact °C / mm deviations vs. 1981–2023 baselines, CSV export, and AWS S3 snapshot sync.
-3. **Resource Allocation & What-If Simulator** — Breakdown across all 9 relief essentials (Blankets, Warm Clothing, Heating Support, Drinking Water, Cooling Support, ORS, Emergency Supplies, Shelter Support, Rain Protection), top deficit states, dispatch plan CSV export, and a **live What-If Policy Simulator** enforcing strict **single-use inventory conservation** (`Local Only` vs. `State Pooling` vs. `National Pooling`, inventory surge slider `1×–150×`, exposure assumptions, coverage presets).
-4. **District Deep-Dive & 44-Year Climate Timeline** — Inspect any of the 726 districts (keyed by `(State, District)` so duplicate district names never collide across states), **compare two districts side by side**, explore the **12-month 2024 risk calendar**, and view the **1981–2024 temperature & rainfall anomaly chart** with ±2σ thresholds.
+ClimaCare addresses these challenges by transforming historical climate, population and resource data into actionable district-level risk assessments and resource allocation insights.
 
----
+## Key Features
 
-## Architecture
+- **All-Season Climate Intelligence:** Explore cold waves, extreme heat and heavy rainfall through an interactive seasonal interface.
+- **Interactive India Risk Map:** Visualize geographical risk patterns and explore district-level information.
+- **District Risk Assessment:** Identify vulnerable districts using historical weather anomalies, estimated population exposure and priority scores.
+- **Resource Allocation:** Analyze resource requirements, available inventory, allocation coverage and unmet demand.
+- **Impact Simulator:** Explore how changes in resource availability affect humanitarian relief coverage.
+- **Custom CSV Import:** Overlay custom district data and restore the original dataset when required.
+- **AWS Integration:** Secure Amazon S3 connectivity and dataset retrieval through the Python backend.
+- **Offline-Safe Fallback:** Local backend datasets and a bundled frontend demonstration dataset provide resilience when cloud or API connectivity is unavailable.
 
-- **Backend API (`api/`):** FastAPI + Pandas + NumPy service wrapping the `src/` climate pipeline formulas (1981–2023 baselines, ±1σ/±2σ Z-score risk rules, exposure & coverage factors, single-use inventory conservation).
-- **AWS Integration (`api/aws_adapter.py`):** Optional live **Amazon S3** dataset loading & snapshot export (`boto3`) with graceful local CSV fallback.
-- **Frontend (`frontend/`):** React 19 + Vite + TypeScript + Tailwind CSS + Recharts + Lucide Icons, deployable to **AWS Amplify Hosting**.
+## Supported Climate Events
 
----
+| Climate event | Relief resources |
+|---|---|
+| Cold waves | Blankets, warm clothing, heating support |
+| Heatwaves | Drinking water, cooling support, ORS |
+| Heavy rainfall | Emergency supplies, shelter support, rain protection |
 
-## Quick Start (Local)
+## System Architecture
 
-### 1. Run the FastAPI Backend
-```bash
-pip install -r api/requirements.txt
-python3 -m uvicorn api.main:app --reload --port 8000
+```mermaid
+flowchart TD
+    A[Historical Weather Data 1981-2024] --> D[Climate Risk Pipeline]
+    B[Population Data] --> D
+    C[Resource Inventory] --> D
+    D --> E[Risk Assessment]
+    E --> F[Population Exposure]
+    F --> G[District Prioritization]
+    G --> H[Resource Allocation]
+    H --> I[Processed CSV Datasets]
+    I --> J[Amazon S3]
+    I --> K[Local CSV Storage]
+    J --> L[FastAPI Backend]
+    K --> L
+    L --> M[React Frontend]
+    M --> N[Interactive Risk Dashboard]
+    M --> O[District Explorer]
+    M --> P[Impact Simulator]
 ```
-API docs available at: http://localhost:8000/docs
 
-### 2. Run the React Frontend
+## Methodology
+
+1. **Historical Baseline:** Establish district-level climate baselines using weather observations from 1981–2023.
+2. **Climate Anomaly Detection:** Calculate temperature and rainfall deviations using Z-scores.
+3. **Risk Classification:** Identify abnormal climate conditions using statistical thresholds.
+4. **Population Exposure:** Estimate the population potentially affected by identified climate events.
+5. **District Prioritization:** Rank districts based on climate risk and event severity.
+6. **Resource Estimation:** Calculate relief resource requirements using estimated exposure and coverage assumptions.
+7. **Resource Allocation:** Evaluate inventory availability, allocation coverage and resource deficits.
+8. **Visualization and Simulation:** Present results through an interactive decision-support dashboard.
+
+## Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React, TypeScript, Vite, Tailwind CSS |
+| Visualization | Recharts, interactive maps, Framer Motion |
+| Backend | Python, FastAPI, Uvicorn |
+| Data Processing | Pandas, NumPy |
+| Cloud Storage | Amazon S3 |
+| Cloud Authentication | AWS IAM |
+| AWS SDK | boto3 |
+| Version Control | Git, GitHub |
+
+## AWS Integration
+
+ClimaCare integrates Amazon S3 as a cloud dataset storage layer.
+
+Nine CSV datasets containing approximately 114.6 MB of climate, population, risk and resource allocation data have been uploaded to Amazon S3 in the Mumbai region (`ap-south-1`).
+
+### Verified AWS Capabilities
+
+- Private S3 bucket configuration.
+- Restricted IAM authentication.
+- Successful backend-to-S3 connectivity.
+- Successful direct retrieval of district priority data.
+- Dynamic AWS connectivity reporting through `/api/health`.
+
+The backend supports S3 dataset loading with local CSV fallback. End-to-end cloud data provenance and snapshot export permissions require further verification.
+
+AWS credentials are stored in a local environment configuration file and excluded from version control.
+
+## Project Structure
+
+```text
+ClimaCare/
+├── api/
+│   ├── main.py
+│   ├── aws_adapter.py
+│   ├── data_service.py
+│   └── requirements.txt
+├── frontend/
+│   ├── src/
+│   ├── public/
+│   └── package.json
+├── data/
+├── src/
+│   ├── risk_logic.py
+│   ├── match_population.py
+│   ├── people_at_risk.py
+│   ├── resource_requirement.py
+│   └── resource_allocation.py
+├── app.py
+├── amplify.yml
+├── start_climacare.sh
+├── .env.example
+├── .gitignore
+└── README.md
+```
+
+## Installation and Local Setup
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Kritigangavarapu/ClimaCare.git
+cd ClimaCare
+```
+
+### 2. Set up the backend
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r api/requirements.txt
+```
+
+Start FastAPI:
+
+```bash
+python -m uvicorn api.main:app --port 8000
+```
+
+Backend API documentation:
+
+http://localhost:8000/docs
+
+### 3. Set up the frontend
+
+Open a separate terminal:
+
 ```bash
 cd frontend
 npm ci
 npm run dev
 ```
-Open: http://localhost:5173
 
-The frontend loads live district, climate, and allocation data from
-`/api/visualization/districts`; Vite proxies this to `http://127.0.0.1:8000`
-during local development. For separate/deployed frontend hosting, set
-`VITE_API_BASE_URL` to the FastAPI service URL. If the API is unavailable, the
-frontend explicitly labels its bundled demonstration-data fallback.
+Open the local URL displayed by Vite.
 
----
+The frontend retrieves district data through `/api/visualization/districts`, using the Vite development proxy.
 
-## AWS Setup (For Winter Hacks Demo & Deployment)
+## Optional AWS Configuration
 
-### Amazon S3 (Dataset Hosting & Snapshot Sync)
-1. Create an S3 bucket (e.g., `climacare-winterhacks-2026` in `ap-south-1`).
-2. Upload the CSV files from `data/` to `s3://<bucket>/climacare/data/`.
-3. Export environment variables before running FastAPI:
-   ```bash
-   export CLIMACARE_S3_BUCKET=climacare-winterhacks-2026
-   export CLIMACARE_S3_PREFIX=climacare/data
-   export AWS_REGION=ap-south-1
-   ```
-4. The header pill in ClimaCare automatically switches from **`Local Mode · S3 Ready`** to **`AWS S3 Connected`**, and clicking **Sync Snapshot (S3)** uploads live dispatch CSVs to `s3://<bucket>/climacare/data/exports/`.
+Create a `.env` file using `.env.example` as a reference.
 
-### AWS Amplify Hosting (Frontend)
-Include [amplify.yml](amplify.yml) at the repository root when connecting your GitHub repository to AWS Amplify. Set `VITE_API_BASE_URL` in Amplify Environment Variables to your deployed FastAPI URL (App Runner / EC2 / Elastic Beanstalk).
+```dotenv
+CLIMACARE_S3_BUCKET=your-bucket-name
+CLIMACARE_S3_PREFIX=climacare/data
+AWS_REGION=ap-south-1
+```
 
----
+Configure authorized AWS credentials using the standard boto3 credential chain. Never commit credentials to GitHub.
 
-## Data Transparency & Integrity Notes
+Start the backend with the environment configuration:
 
-- **633 / 726** `(District, State)` pairs match census population records; unmatched pairs are disclosed transparently in the UI rather than silently dropped.
-- **Peak vs. Person-Months:** Separates peak unique district exposure (**~416.6M**) from cumulative monthly exposure (**1.76B** person-months).
-- **Duplicate District Keys Fixed:** Always keys districts by `(State, District)` (18 rows across India share identical district names in different states).
-- **Single-Use Inventory Conservation:** The live What-If Simulator strictly deducts allocated units from district inventory so no unit is ever double-counted across HIGH/MEDIUM rows.
+```bash
+set -a
+source .env
+set +a
+python -m uvicorn api.main:app --port 8000
+```
+
+Verify AWS connectivity at:
+
+http://localhost:8000/api/health
+
+## API Endpoints
+
+| Endpoint | Purpose |
+|---|---|
+| `/api/health` | Backend and AWS connectivity status |
+| `/api/overview` | Climate risk and allocation overview |
+| `/api/districts` | District-level records |
+| `/api/districts/detail` | Detailed district information |
+| `/api/visualization/districts` | Frontend-compatible district dataset |
+| `/api/simulate` | Backend allocation simulation |
+| `/docs` | Interactive API documentation |
+
+## Data Transparency and Limitations
+
+- Historical weather coverage: 1981–2024.
+- District coverage: 726 districts.
+- Population records matched: 633 of 726 district-state pairs.
+- Districts are identified using both state and district names to avoid naming collisions.
+- Population exposure represents model-based estimates rather than confirmed disaster casualties.
+- Historical climate risk assessments are not real-time weather forecasts.
+- Resource allocation outputs are decision-support recommendations rather than confirmed emergency dispatches.
+- Missing population matches and historical administrative boundary changes may affect estimates.
+
+## Sustainable Development Goals
+
+ClimaCare aligns with:
+
+- **SDG 3 — Good Health and Well-Being**
+- **SDG 10 — Reduced Inequalities**
+- **SDG 11 — Sustainable Cities and Communities**
+- **SDG 13 — Climate Action**
+
+## Deployment Status
+
+The React frontend and FastAPI backend are functional in a local development environment. The frontend production build has been completed successfully.
+
+Amazon S3 connectivity and direct dataset retrieval have been verified.
+
+Public cloud application deployment is pending AWS account verification. An AWS Amplify configuration is included for future frontend hosting.
+
+## Future Scope
+
+- Real-time weather API integration.
+- Predictive climate risk modelling.
+- Automated emergency alerts.
+- Live humanitarian inventory management.
+- Geospatial resource dispatch optimization.
+- Cloud-hosted dashboards for disaster management authorities and humanitarian organizations.
+
+## Vision
+
+ClimaCare aims to make climate preparedness more proactive, transparent and equitable by helping decision-makers understand who is at risk, what resources are needed and where assistance should be prioritized.
+
+**Every Season. Every Condition. Every You.**
