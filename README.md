@@ -1,5 +1,7 @@
 # ClimaCare
 
+[**Open the live demo**](https://climacare.amplify.app)
+
 ### Every Season. Every Condition. Every You.
 
 ClimaCare is a climate-driven emergency risk assessment and humanitarian resource allocation platform designed to support disaster preparedness across **726 Indian districts in 35 states and union territories**, using **44 years of historical weather data (1981–2024)**.
@@ -93,7 +95,25 @@ Nine CSV datasets containing approximately 114.6 MB of climate, population, risk
 
 The backend supports S3 dataset loading with local CSV fallback. End-to-end cloud data provenance and snapshot export permissions require further verification.
 
-AWS credentials are stored in a local environment configuration file and excluded from version control.
+Lambda uses its IAM execution role for read access to S3. Keep local credentials outside version control.
+
+## AWS deployment guide
+
+Open [Explore India](https://climacare.amplify.app) and select a season. Choose a district to compare estimated exposure with available relief supplies. In **Impact Simulator**, change the inventory level to see how it affects unmet demand.
+
+| Component | Production configuration |
+| --- | --- |
+| React and Vite | AWS Amplify builds the frontend from `main`. Set `VITE_API_BASE_URL` to the API Gateway invoke URL before building. |
+| Amazon API Gateway | The HTTP API routes `GET /api/visualization/districts` and `POST /api/simulate` to Lambda. The other endpoints below are available locally. |
+| FastAPI | AWS Lambda runs Python 3.12 on x86_64 in Mumbai. Mangum connects API Gateway events to the FastAPI app. |
+| District data | Lambda can read private S3 objects under `CLIMACARE_S3_PREFIX` in `CLIMACARE_S3_BUCKET`. Local CSVs provide a fallback. |
+
+### Updating the backend
+
+1. Package the Linux x86_64 dependencies for Python 3.12 from `api/requirements.txt` with `lambda_function.py`, `api/`, `src/` and the fallback CSVs in `data/` at the ZIP root.
+2. Update Lambda from the private deployment ZIP in S3. Set the handler to `lambda_function.lambda_handler`.
+3. Allow the Amplify origin in API Gateway CORS for GET and POST requests with the `content-type` header. After changing the API URL, rebuild the frontend.
+4. Check that the map loads district records from the API and that a simulation returns results. A demo-data warning indicates the frontend used its bundled fallback.
 
 ## Project Structure
 
@@ -117,7 +137,7 @@ ClimaCare/
 │   └── resource_allocation.py
 ├── app.py
 ├── amplify.yml
-├── start_climacare.sh
+├── lambda_function.py
 ├── .env.example
 ├── .gitignore
 └── README.md
@@ -223,11 +243,11 @@ ClimaCare aligns with:
 
 ## Deployment Status
 
-The React frontend and FastAPI backend are functional in a local development environment. The frontend production build has been completed successfully.
+The deployed frontend loaded 726 district records through API Gateway. The bundled map matched 599 of those records to district boundaries. The demo uses historical weather observations from 1981–2024.
 
 Amazon S3 connectivity and direct dataset retrieval have been verified.
 
-Public cloud application deployment is pending AWS account verification. An AWS Amplify configuration is included for future frontend hosting.
+ClimaCare is deployed on AWS. AWS Amplify hosts the React frontend.
 
 ## Future Scope
 
