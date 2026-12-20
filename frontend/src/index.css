@@ -1,0 +1,214 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --season-bg: #f6f7f4;
+  --season-surface: #ffffff;
+  --season-surface-alt: #edf0ea;
+  --season-ink: #172321;
+  --season-muted: #52615d;
+  --season-border: #d7dfd9;
+  --season-accent: #1d5c57;
+  --season-accent-hover: #164945;
+  --season-accent-soft: #e2eeeb;
+  --season-accent-ink: #f8fbfa;
+  --season-warm-highlight: #c77d3e;
+  --season-map-bg: #eef2ee;
+}
+
+[data-season="winter"] {
+  --season-bg: #f2f5f9;
+  --season-surface: #ffffff;
+  --season-surface-alt: #e4ebf3;
+  --season-ink: #111e30;
+  --season-muted: #4b5c73;
+  --season-border: #cfd9e6;
+  --season-accent: #224d7a;
+  --season-accent-hover: #193b5e;
+  --season-accent-soft: #e0eaf5;
+  --season-accent-ink: #f7fafd;
+  --season-warm-highlight: #4d86b8;
+  --season-map-bg: #e8eef6;
+}
+
+[data-season="summer"] {
+  --season-bg: #f9f5ee;
+  --season-surface: #ffffff;
+  --season-surface-alt: #f0e8da;
+  --season-ink: #2a1e16;
+  --season-muted: #685546;
+  --season-border: #dfd3be;
+  --season-accent: #a64b24;
+  --season-accent-hover: #873a1a;
+  --season-accent-soft: #f5e5d8;
+  --season-accent-ink: #fdf9f5;
+  --season-warm-highlight: #d4882a;
+  --season-map-bg: #f4eee2;
+}
+
+[data-season="monsoon"] {
+  --season-bg: #f1f5f4;
+  --season-surface: #ffffff;
+  --season-surface-alt: #e1eae8;
+  --season-ink: #102422;
+  --season-muted: #435c59;
+  --season-border: #c9d8d5;
+  --season-accent: #145e4c;
+  --season-accent-hover: #0e4a3b;
+  --season-accent-soft: #d9ebe5;
+  --season-accent-ink: #f4fbf8;
+  --season-warm-highlight: #3f6f8a;
+  --season-map-bg: #e4eeec;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: var(--font-sans);
+  background-color: var(--season-bg);
+  color: var(--season-ink);
+  transition: background-color 420ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body {
+  margin: 0;
+  background-color: var(--season-bg);
+  color: var(--season-ink);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Balanced editorial headings */
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Accessible focus outlines */
+:focus-visible {
+  outline: 2px solid var(--season-accent);
+  outline-offset: 2px;
+}
+
+/* Seasonal atmospheric animations — GPU compositor only */
+@keyframes snowfall {
+  0% {
+    transform: translate3d(0, -10vh, 0) scale(0.95);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.72;
+  }
+  85% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(28px, 102vh, 0) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes rainfall {
+  0% {
+    transform: translate3d(0, -16vh, 0) rotate(12deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.45;
+  }
+  85% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translate3d(-44px, 105vh, 0) rotate(12deg);
+    opacity: 0;
+  }
+}
+
+@keyframes heatShimmer {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scaleY(1);
+    opacity: 0.22;
+  }
+  50% {
+    transform: translate3d(16px, -6px, 0) scaleY(1.06);
+    opacity: 0.38;
+  }
+}
+
+.animate-snow {
+  animation: snowfall linear infinite;
+}
+
+.animate-rain {
+  animation: rainfall linear infinite;
+}
+
+.animate-shimmer {
+  animation: heatShimmer 7s ease-in-out infinite;
+}
+
+/* Refined custom range input */
+input[type="range"].season-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--season-surface-alt);
+  outline: none;
+}
+
+input[type="range"].season-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: var(--season-accent);
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+input[type="range"].season-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+}
+
+input[type="range"].season-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: var(--season-accent);
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+}
+
+/* Hide scrollbars cleanly on horizontal chip rails */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

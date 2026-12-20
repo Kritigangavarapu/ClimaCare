@@ -1,0 +1,6 @@
+{
+  "name": "ClimaCare",
+  "description": "Every Season. Every Condition. Every You. An interactive climate risk assessment and resource allocation platform exploring weather anomalies, exposure, and unmet humanitarian needs across 726 Indian districts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

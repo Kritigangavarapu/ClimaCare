@@ -1,0 +1,26 @@
+.venv/
+
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Frontend
+node_modules/
+dist/
+.vite/
+
+# Environment and credentials
+.env
+.env.*
+!.env.example
+.aws/
+*.pem
+*.key
+
+# macOS and editor
+.DS_Store
+.vscode/
+
+# Backups
+*.backup
